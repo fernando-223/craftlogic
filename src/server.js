@@ -6,7 +6,7 @@ const path = require('node:path');
 const pool = require('./database');
 const teacherEmail = require('./teacher-email');
 const { run } = require('../public/program');
-const { modules } = require('../public/expeditions');
+const { modules, directions, start, step } = require('../public/expeditions');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -141,15 +141,36 @@ app.post('/api/attempts', requireUser, async (req, res, next) => {
   try {
     const module = validModule(req.body.moduleId);
     if (!module) return res.status(400).json({ error: 'Módulo no válido.' });
-    const source=req.body.program;
-    if(typeof source!=='string' || source.length>4096 || source.split('\n').length>128) return res.status(400).json({error:'El programa supera los límites o necesita recargarse.'});
-    const {game,success,feedback}=run(module,source);
+    const { actions, program } = req.body;
+    let result;
+    let submission;
+    if (actions !== undefined) {
+      if (program !== undefined || !Array.isArray(actions) || actions.length > 2048 ||
+          !actions.every(direction => typeof direction === 'string' && Object.hasOwn(directions, direction))) {
+        return res.status(400).json({ error: 'Envía un recorrido de hasta 2048 movimientos válidos.' });
+      }
+      const game = start(module);
+      let feedback = 'Explora el mundo y alcanza el portal.';
+      for (const direction of actions) {
+        feedback = step(game, direction);
+        if (game.won) break;
+      }
+      result = { game, success: game.won, feedback };
+      submission = actions;
+    } else {
+      if (typeof program !== 'string' || program.length > 4096 || program.split('\n').length > 128) {
+        return res.status(400).json({ error: 'El programa supera los límites o necesita recargarse.' });
+      }
+      result = run(module, program);
+      submission = { program };
+    }
+    const { game, success, feedback } = result;
     const score = success ? Math.max(60, 100 - Math.max(0, game.moves - module.target)) : 0;
     const db=await pool.getConnection();
     try {
       await db.beginTransaction();
       await db.execute('SELECT id FROM users WHERE id=? FOR UPDATE',[req.user.id]);
-      await db.execute('INSERT INTO attempts (user_id,module_id,blocks,success,score) VALUES (?,?,?,?,?)', [req.user.id, module.id, JSON.stringify({program:source}), success, score]);
+      await db.execute('INSERT INTO attempts (user_id,module_id,blocks,success,score) VALUES (?,?,?,?,?)', [req.user.id, module.id, JSON.stringify(submission), success, score]);
       await db.execute(`INSERT INTO progress (user_id,module_id,best_score,attempts,completed_at) VALUES (?,?,?,1,?)
         ON DUPLICATE KEY UPDATE best_score=GREATEST(best_score,VALUES(best_score)),attempts=attempts+1,completed_at=IF(VALUES(completed_at) IS NULL,completed_at,COALESCE(completed_at,VALUES(completed_at)))`, [req.user.id, module.id, score, success ? new Date() : null]);
       if (success) {

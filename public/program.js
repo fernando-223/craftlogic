@@ -32,7 +32,7 @@ const ValleyProgram = (() => {
       const before=game.moves;
       const [dx,dy]=world.directions[dir];
       const tile=game.grid[game.y+dy]?.[game.x+dx];
-      const msg=world.step(game,dir);
+      const msg=world.step(game,dir,false);
       if(observe)observe(game,line,msg);
       if(before===game.moves){feedback='Línea '+line+': '+msg;return false;}
       if(tile==='C' && event && !game.won){

@@ -8,8 +8,8 @@ const Expeditions = (() => {
       'S...#3P','.#1.#..','.#..#..','...2...','##...#.']],
     [3,'Bosque de cobre','Condiciones','La palanca (!) alterna las puertas (D). Abre el paso y recoge ambos cristales.',[
       'S.!#C..','.#.#.#.','C#.D..P','...#...']],
-    [4,'Canales de hielo','Patrones','Reconoce el patrón de cada isla. Cada cruce de agua consume una madera la primera vez.',[
-      'S.M#C.M#..C','...~...~..P','.#.#.#.#.#.','...#...#...']],
+    [4,'Canales de hielo','Patrones','Deslízate por el hielo hasta el final de cada tramo. Recoge madera para cruzar los dos canales y lleva los cristales al portal.',[
+      'S.M#C.M#..C','III~III~IIP','.#.#.#.#.#.','...#...#...']],
     [5,'Mina de ámbar','Recursos limitados','Hay dos tablones y tres cruces. Elige los que llevan a los dos cristales.',[
       'S.M#C..#..C','...~...~..P','.M.#...#...','##~########','...#...#...']],
     [7,'Cumbre del faro','Evaluación de campo','Combina la secuencia de balizas, el puente y la puerta. Reúne los cristales antes de llegar al faro.',[
@@ -22,7 +22,7 @@ const Expeditions = (() => {
     const y=grid.findIndex(row=>row.includes('S'));
     return {grid,x:grid[y].indexOf('S'),y,wood:0,open:false,next:1,won:false,moves:0};
   }
-  function step(s,dir){
+  function step(s,dir,slideOnIce=true){
     if(s.won || !Object.hasOwn(directions,dir))return 'Movimiento no disponible.';
     const [dx,dy]=directions[dir], x=s.x+dx,y=s.y+dy,t=s.grid[y]?.[x];
     if(!t || t==='#')return 'Roca. Busca otro camino.';
@@ -38,6 +38,13 @@ const Expeditions = (() => {
     if(t==='!'){s.open=!s.open;message=s.open?'Puerta abierta.':'Puerta cerrada.';}
     if('MC123~'.includes(t))s.grid[y][x]=t==='~'?'=':'.';
     s.x=x;s.y=y;s.moves++;s.won=t==='P';
+    if (t === 'I' && slideOnIce) {
+      while (s.grid[s.y + dy]?.[s.x + dx] === 'I') {
+        s.x += dx;
+        s.y += dy;
+      }
+      return 'Te deslizaste hasta el final del hielo.';
+    }
     return s.won?'¡Portal alcanzado!':message;
   }
   return {modules,start,step,directions};

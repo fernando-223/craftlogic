@@ -9,7 +9,7 @@ CraftLogic es un software educativo en español para estudiantes de 10 a 15 año
 
 - Registro e inicio de sesión para estudiantes y docentes.
 - Seis expediciones por mundos de bloques para practicar rutas, secuencias, condiciones y gestión de recursos.
-- Editor de instrucciones con simulación por pasos, pistas graduales y corrección de programas. Las seis expediciones practican secuencias, depuración, condiciones, bucles, inventario y eventos.
+- Control directo del explorador con teclado o botones táctiles. Activa balizas en orden, usa palancas, construye puentes con la madera recogida y deslízate por canales de hielo.
 - Seguimiento del progreso, intentos e insignias.
 - Panel docente para asignar módulos y revisar el avance de estudiantes.
 - Salas de colaboración con código y registro de actividad. No incluyen sincronización del juego en tiempo real.
@@ -47,7 +47,7 @@ Configura SMTP_HOST (servidor), SMTP_PORT (puerto), SMTP_USER (usuario), SMTP_PA
 
 ## Programas, progreso y certificado
 
-Cada ejecución se evalúa también en el servidor y se guarda como intento. El alumno puede editar las líneas y repetir el recorrido con ayuda de las pistas. Se mantienen los avances anteriores y los identificadores de las seis expediciones.
+Al terminar un intento, el servidor reproduce los movimientos para comprobar el resultado antes de guardar el avance. Se mantienen los avances anteriores y los identificadores de las seis expediciones.
 
 Al completar las seis, el estudiante vuelve al Atlas y selecciona **Descargar certificado PDF**. Mientras queden misiones pendientes, el Atlas muestra sus nombres. El servidor consulta de nuevo las finalizaciones de su cuenta en MySQL. El PDF usa la plantilla gráfica de CraftLogic, agrega el nombre del estudiante y la fecha de culminación calculada en hora de Panamá, y conserva nombres con acentos.
 
